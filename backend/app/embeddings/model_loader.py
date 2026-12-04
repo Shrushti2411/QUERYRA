@@ -1,9 +1,12 @@
 """Cached SentenceTransformer model loading and tokenizer reconciliation."""
 
-from threading import Lock
-from typing import Any
+from __future__ import annotations
 
-from sentence_transformers import SentenceTransformer
+from threading import Lock
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from sentence_transformers import SentenceTransformer
 
 from backend.app.chunking.schemas import ChunkingConfig
 from backend.app.chunking.tokenizers import CallableTokenCounter
@@ -22,6 +25,8 @@ def get_embedding_model(
     Checks local cache first (`local_files_only=True`) to avoid network retry delays
     when offline, falling back to downloading from Hugging Face on a cache miss.
     """
+    from sentence_transformers import SentenceTransformer
+
     cache_key = (model_name, device)
     with _MODEL_LOCK:
         if cache_key not in _MODEL_CACHE:

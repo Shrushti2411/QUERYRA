@@ -4,10 +4,15 @@ Enforces E5 asymmetric prefixes (`passage: ` / `query: `), strict pre-encoding
 token validation to prevent silent truncation, and L2-normalized outputs.
 """
 
+from __future__ import annotations
+
 from collections.abc import Sequence
+from typing import TYPE_CHECKING
 
 import numpy as np
-from sentence_transformers import SentenceTransformer
+
+if TYPE_CHECKING:
+    from sentence_transformers import SentenceTransformer
 
 from backend.app.chunking.schemas import Chunk, ChunkingConfig
 from backend.app.chunking.tokenizers import CallableTokenCounter

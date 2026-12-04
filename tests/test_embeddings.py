@@ -1,5 +1,8 @@
 """Unit and integration tests for QUERYRA Milestone 3 embeddings."""
 
+from pathlib import Path
+import subprocess
+import sys
 import unittest
 
 import numpy as np
@@ -26,6 +29,22 @@ class TestEmbeddings(unittest.TestCase):
         cls.config = EmbeddingConfig(model_name="intfloat/multilingual-e5-small")
         cls.service = EmbeddingService(config=cls.config)
         _ = cls.service.model  # Trigger initial load
+
+    def test_asgi_import_does_not_load_embedding_model_library(self) -> None:
+        project_root = Path(__file__).resolve().parents[1]
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-c",
+                "import sys; import backend.app.main; "
+                "assert 'sentence_transformers' not in sys.modules",
+            ],
+            cwd=project_root,
+            capture_output=True,
+            text=True,
+            timeout=90,
+        )
+        self.assertEqual(result.returncode, 0, msg=result.stderr)
 
     def test_model_loaded_once_and_cached(self) -> None:
         m1 = get_embedding_model(self.config.model_name)

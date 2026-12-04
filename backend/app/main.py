@@ -1,6 +1,12 @@
 """FastAPI entry point for the QUERYRA RAG backend and static frontend."""
 
+import logging
 from pathlib import Path
+from time import perf_counter
+
+_STARTUP_STARTED_AT = perf_counter()
+_LOGGER = logging.getLogger("uvicorn.error")
+_LOGGER.info("QUERYRA startup stage: importing application modules.")
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -13,6 +19,11 @@ from backend.app.generation.router import router as generation_router
 from backend.app.ingestion.router import router as ingestion_router
 from backend.app.retrieval import get_shared_vector_store
 from backend.app.retrieval.router import router as retrieval_router
+
+_LOGGER.info(
+    "QUERYRA startup stage: application modules imported in %.2fs.",
+    perf_counter() - _STARTUP_STARTED_AT,
+)
 
 settings = get_settings()
 FRONTEND_DIR = Path(__file__).resolve().parent.parent.parent / "frontend"
@@ -86,3 +97,8 @@ if FRONTEND_DIR.exists():
         StaticFiles(directory=str(FRONTEND_DIR), html=True),
         name="frontend",
     )
+
+_LOGGER.info(
+    "QUERYRA startup stage: FastAPI app ready in %.2fs.",
+    perf_counter() - _STARTUP_STARTED_AT,
+)
