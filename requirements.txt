@@ -1,0 +1,17 @@
+# Starter backend dependencies (Python 3.13+ compatible)
+fastapi>=0.115.0
+uvicorn[standard]>=0.32.0
+pydantic>=2.8.0
+python-dotenv>=1.0.1
+
+# Milestone 1: PDF Ingestion
+pymupdf>=1.24.11
+python-multipart>=0.0.12
+
+# Milestone 3: Embeddings & Vector Similarity
+sentence-transformers>=3.0.0
+numpy>=2.0.0
+
+# Milestone 4 & 6: Vector Storage & LLM Generation
+chromadb>=0.6.0
+groq>=0.15.0

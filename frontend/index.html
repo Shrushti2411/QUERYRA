@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QUERYRA — Your Knowledge. Connected.</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Subtle ambient atmosphere -->
+  <div class="ambient ambient--blue" aria-hidden="true"></div>
+  <div class="ambient ambient--violet" aria-hidden="true"></div>
+
+  <!-- Full-window drag-and-drop overlay -->
+  <div id="drag-overlay" class="drag-overlay" aria-hidden="true" hidden>
+    <div class="drag-overlay-card">
+      <div class="drag-overlay-icon" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+          <path d="M12 16V4m0 0l-4 4m4-4l4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M4 17v1a2 2 0 002 2h12a2 2 0 002-2v-1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+        </svg>
+      </div>
+      <p class="drag-overlay-title">Drop PDF to upload &amp; index</p>
+      <p class="drag-overlay-subtitle">Extracts text, chunks adaptively, embeds with E5, and stores in ChromaDB</p>
+    </div>
+  </div>
+
+  <div id="app-shell" class="app-shell">
+    <!-- Mobile drawer backdrop -->
+    <div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <!-- Collapsible Left Rail -->
+    <aside id="sidebar" class="sidebar" aria-label="Conversations and document library">
+      <div class="sidebar-top">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <circle cx="7" cy="7" r="2.3" stroke="currentColor" stroke-width="1.8" />
+              <circle cx="17" cy="7" r="2.3" stroke="currentColor" stroke-width="1.8" />
+              <circle cx="12" cy="17" r="2.3" stroke="currentColor" stroke-width="1.8" />
+              <path d="M9.1 8.1L14.9 8.1M8.2 9.1L10.9 14.9M15.8 9.1L13.1 14.9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+            </svg>
+          </div>
+          <div class="brand-copy">
+            <span class="brand-name">QUERYRA</span>
+            <span class="brand-tagline">Your Knowledge. Connected.</span>
+          </div>
+        </div>
+
+        <button
+          id="sidebar-collapse-btn"
+          type="button"
+          class="icon-btn icon-btn--ghost"
+          aria-label="Collapse sidebar"
+          title="Collapse sidebar"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <rect x="3" y="4" width="18" height="16" rx="3" stroke="currentColor" stroke-width="1.7" />
+            <path d="M9 4v16" stroke="currentColor" stroke-width="1.7" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="sidebar-actions">
+        <button id="new-chat-btn" type="button" class="new-chat-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          </svg>
+          <span>New Thread</span>
+        </button>
+      </div>
+
+      <div class="sidebar-scroll">
+        <!-- Uploaded & Indexed Document Library -->
+        <section class="rail-section" aria-labelledby="context-docs-heading">
+          <div class="rail-header">
+            <h2 id="context-docs-heading" class="rail-title">
+              Document Library
+              <span id="sidebar-doc-count" class="count-badge">0</span>
+            </h2>
+            <button id="sidebar-add-doc-btn" type="button" class="text-action" title="Upload &amp; index a PDF">
+              + Upload PDF
+            </button>
+          </div>
+
+          <div id="upload-progress-bar" class="upload-progress" hidden>
+            <div class="upload-progress-track">
+              <div class="upload-progress-fill"></div>
+            </div>
+            <span id="upload-progress-label" class="upload-progress-label">Uploading &amp; indexing...</span>
+          </div>
+
+          <div id="sidebar-doc-list" class="doc-list"></div>
+        </section>
+
+        <!-- Conversation History -->
+        <section class="rail-section" aria-labelledby="history-heading">
+          <div class="rail-header">
+            <h2 id="history-heading" class="rail-title">Conversations</h2>
+          </div>
+          <ul id="conversation-list" class="conversation-list" aria-label="Previous conversations"></ul>
+        </section>
+      </div>
+
+      <div class="sidebar-footer">
+        <div id="connection-pill" class="connection-pill" title="Checking FastAPI backend status...">
+          <span id="connection-dot" class="connection-dot" aria-hidden="true"></span>
+          <span id="connection-text" class="connection-text">Connecting to API...</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Chat-First Workspace -->
+    <main class="workspace">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button
+            id="sidebar-expand-btn"
+            type="button"
+            class="icon-btn icon-btn--ghost sidebar-expand-btn"
+            aria-label="Open sidebar"
+            title="Open sidebar"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+              <rect x="3" y="4" width="18" height="16" rx="3" stroke="currentColor" stroke-width="1.7" />
+              <path d="M9 4v16" stroke="currentColor" stroke-width="1.7" />
+            </svg>
+          </button>
+
+          <div class="thread-meta">
+            <h1 id="active-thread-title" class="thread-title">New Thread</h1>
+            <span class="thread-subtitle">Grounded Document Intelligence</span>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <button id="context-pill-btn" type="button" class="context-pill" title="Manage documents scoped to this thread">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+              <path d="M14 2v6h6" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" />
+            </svg>
+            <span id="topbar-doc-label">0 PDFs in scope</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Scrollable Conversation Canvas -->
+      <section id="chat-viewport" class="chat-viewport" aria-label="Conversation">
+        <!-- Welcome State (transitions smoothly into thread view) -->
+        <div id="welcome-view" class="welcome-view">
+          <div class="welcome-emblem" aria-hidden="true">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none">
+              <circle cx="7" cy="7" r="2.2" stroke="currentColor" stroke-width="1.7" />
+              <circle cx="17" cy="7" r="2.2" stroke="currentColor" stroke-width="1.7" />
+              <circle cx="12" cy="17" r="2.2" stroke="currentColor" stroke-width="1.7" />
+              <path d="M9 8h6M8.2 9L11 15M15.8 9L13 15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+            </svg>
+          </div>
+
+          <p class="welcome-kicker">QUERYRA · YOUR KNOWLEDGE. CONNECTED.</p>
+          <h2 class="welcome-heading">Ask across your documents with clarity.</h2>
+          <p class="welcome-copy">
+            Upload PDFs to index them into ChromaDB, select which documents belong to this thread,
+            and ask questions for grounded answers with verifiable page citations.
+          </p>
+
+          <div class="prompt-suggestions" aria-label="Example questions">
+            <button type="button" class="prompt-chip" data-prompt="Summarize the key findings and core recommendations from the selected documents.">
+              Summarize key findings
+            </button>
+            <button type="button" class="prompt-chip" data-prompt="Compare the main arguments across the selected PDFs and highlight differences.">
+              Compare sections across PDFs
+            </button>
+            <button type="button" class="prompt-chip" data-prompt="Extract critical risks, constraints, and cited evidence with page numbers.">
+              Extract risks with citations
+            </button>
+          </div>
+        </div>
+
+        <!-- Active Conversation Message Stream -->
+        <div id="messages-container" class="messages-container" hidden></div>
+      </section>
+
+      <!-- Bottom Floating Composer -->
+      <footer class="composer-dock">
+        <div class="composer-shell">
+          <!-- Contextual Selected PDF Chips (per conversation) -->
+          <div id="composer-attachments" class="composer-attachments" hidden></div>
+
+          <!-- Hidden File Input -->
+          <input id="pdf-file-input" type="file" accept=".pdf,application/pdf" multiple hidden />
+
+          <form id="chat-form" class="composer-form" novalidate>
+            <div class="attach-wrapper">
+              <button
+                id="attach-menu-btn"
+                type="button"
+                class="attach-btn"
+                aria-label="Open attachment menu"
+                aria-expanded="false"
+                aria-controls="attach-menu"
+                title="Upload or manage thread PDFs"
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                  <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                </svg>
+              </button>
+
+              <!-- Attachment Popover Menu -->
+              <div id="attach-menu" class="attach-menu" role="menu" hidden>
+                <button type="button" class="attach-menu-item" data-action="upload-pdf" role="menuitem">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6z" stroke="currentColor" stroke-width="1.8" />
+                    <path d="M14 2v6h6" stroke="currentColor" stroke-width="1.8" />
+                  </svg>
+                  <div class="attach-menu-copy">
+                    <span>Upload &amp; index PDF</span>
+                    <small>Extract, chunk, embed &amp; store in ChromaDB</small>
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  id="clear-attachments-menu-item"
+                  class="attach-menu-item"
+                  data-action="clear-pdfs"
+                  role="menuitem"
+                  disabled
+                >
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                  <div class="attach-menu-copy">
+                    <span>Clear thread filter</span>
+                    <small>Unpin documents from this thread</small>
+                  </div>
+                </button>
+
+                <div class="attach-menu-divider" role="separator"></div>
+
+                <button type="button" class="attach-menu-item" data-action="refresh-library" role="menuitem">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <ellipse cx="12" cy="6" rx="7" ry="3" stroke="currentColor" stroke-width="1.8" />
+                    <path d="M5 6v6c0 1.66 3.13 3 7 3s7-1.34 7-3V6M5 12v6c0 1.66 3.13 3 7 3s7-1.34 7-3v-6" stroke="currentColor" stroke-width="1.8" />
+                  </svg>
+                  <div class="attach-menu-copy">
+                    <span>Sync ChromaDB library</span>
+                    <small>Reload persisted indexed documents</small>
+                  </div>
+                </button>
+              </div>
+            </div>
+
+            <textarea
+              id="message-input"
+              class="composer-input"
+              rows="1"
+              placeholder="Ask a question about your indexed PDFs..."
+              aria-label="Message QUERYRA"
+            ></textarea>
+
+            <button
+              id="send-btn"
+              type="submit"
+              class="send-btn"
+              aria-label="Send message"
+              disabled
+            >
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 19V5m0 0l-6 6m6-6l6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+            </button>
+          </form>
+        </div>
+
+        <p class="composer-disclaimer">
+          Answers are grounded in retrieved PDF chunks with page-level citations. Always verify critical decisions against cited pages.
+        </p>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Transient Toast Feedback -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
